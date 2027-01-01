@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Khang IOS</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  body {
+    background: linear-gradient(160deg, #0f0c29, #302b63, #24243e);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px; min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .page { display: none; width: 100%; max-width: 400px; text-align: center; animation: fadeIn .4s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+  .bio-link {
+    display: block; padding: 20px; border-radius: 16px;
+    background: linear-gradient(90deg, #ff5a1e, #ff0000);
+    color: #fff; text-decoration: none;
+    font-size: 18px; font-weight: 700; letter-spacing: 1px;
+    box-shadow: 0 8px 30px rgba(255,60,0,0.5);
+    transition: transform .15s;
+  }
+  .bio-link:active { transform: scale(0.97); }
+
+  .anime-stage {
+    position: relative;
+    width: 100%;
+    height: 340px;
+    margin-bottom: 14px;
+    perspective: 800px;
+  }
+  .anime-wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 2px solid rgba(255,120,60,0.8);
+    box-shadow: 0 10px 40px rgba(255,90,30,0.45), 0 0 60px rgba(255,50,0,0.35);
+    transform-style: preserve-3d;
+    animation: floatTilt 4s ease-in-out infinite;
+  }
+  @keyframes floatTilt {
+    0%   { transform: translateY(0)     rotateZ(0deg)   rotateY(0deg); }
+    25%  { transform: translateY(-8px)  rotateZ(-1.5deg) rotateY(2deg); }
+    50%  { transform: translateY(-14px) rotateZ(0deg)   rotateY(0deg); }
+    75%  { transform: translateY(-8px)  rotateZ(1.5deg) rotateY(-2deg); }
+    100% { transform: translateY(0)     rotateZ(0deg)   rotateY(0deg); }
+  }
+  .anime-wrap img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+    animation: breathe 4s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.05); }
+  }
+
+  .title-overlay {
+    position: absolute;
+    top: 12px;
+    left: 0; right: 0;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: #fff;
+    text-shadow: 0 0 10px #ff5a1e, 0 0 20px #ff3c00, 0 0 30px #ff3c00;
+    z-index: 5;
+    pointer-events: none;
+    animation: glowPulse 1.8s ease-in-out infinite;
+    padding: 0 8px;
+  }
+  @keyframes glowPulse {
+    0%, 100% { text-shadow: 0 0 10px #ff5a1e, 0 0 20px #ff3c00; }
+    50%      { text-shadow: 0 0 18px #ffb347, 0 0 36px #ff5a1e, 0 0 50px #ff3c00; }
+  }
+
+  .anime-wrap::after {
+    content: "";
+    position: absolute;
+    top: 0; left: -60%;
+    width: 40%; height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255,180,120,0.4), transparent);
+    transform: skewX(-20deg);
+    animation: shine 3.5s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes shine {
+    0%   { left: -60%; }
+    50%  { left: 120%; }
+    100% { left: 120%; }
+  }
+
+  .flame {
+    position: absolute;
+    bottom: 0;
+    width: 18px;
+    height: 30px;
+    background: radial-gradient(circle at 50% 100%,
+        #fff3b0 0%, #ffb347 35%, #ff5a1e 65%, #ff0000 100%);
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    filter: blur(1px);
+    opacity: 0;
+    pointer-events: none;
+    animation: flameRise linear infinite;
+    z-index: 4;
+  }
+  @keyframes flameRise {
+    0%   { transform: translateY(0) scale(0.6) rotate(0deg); opacity: 0; }
+    20%  { opacity: 0.95; }
+    60%  { opacity: 0.8; }
+    100% { transform: translateY(-160px) scale(1.2) rotate(15deg); opacity: 0; }
+  }
+
+  .fire-glow {
+    position: absolute;
+    bottom: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90%;
+    height: 60px;
+    background: radial-gradient(ellipse at center, rgba(255,90,30,0.7), transparent 70%);
+    filter: blur(14px);
+    animation: glowBreathe 1.6s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 2;
+  }
+  @keyframes glowBreathe {
+    0%, 100% { opacity: 0.7; transform: translateX(-50%) scaleX(1); }
+    50%      { opacity: 1;   transform: translateX(-50%) scaleX(1.15); }
+  }
+
+  h2 { font-size: 17px; font-weight: 500; margin-bottom: 12px; }
+
+  input[type="password"] {
+    width: 100%; padding: 14px; border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.25);
+    background: rgba(0,0,0,0.35); color: #fff;
+    font-size: 18px; text-align: center; letter-spacing: 6px;
+    outline: none; margin-bottom: 10px;
+  }
+  input[type="password"]:focus { border-color: #ff5a1e; }
+
+  button {
+    width: 100%; padding: 14px; border: none; border-radius: 12px;
+    background: linear-gradient(90deg, #ff5a1e, #ff0000);
+    color: #fff; font-size: 16px; font-weight: 700; cursor: pointer;
+    transition: transform .15s;
+    box-shadow: 0 6px 20px rgba(255,60,0,0.45);
+  }
+  button:active { transform: scale(0.97); }
+
+  .error { color: #ff6b6b; font-size: 13px; min-height: 18px; margin-bottom: 6px; }
+
+  .result-box {
+    background: rgba(255,255,255,0.06);
+    border-radius: 18px;
+    padding: 20px;
+    backdrop-filter: blur(10px);
+  }
+  .result-box h3 {
+    font-size: 15px; color: #ff7a3c; margin-bottom: 16px;
+    text-align: center; letter-spacing: 1px;
+    text-shadow: 0 0 10px #ff3c00;
+  }
+
+  .girl-stage {
+    position: relative;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin-bottom: 22px;
+    perspective: 800px;
+    overflow: hidden;
+    padding: 10px 0 18px;
+  }
+
+  .water-wave {
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    width: 260px;
+    height: 90px;
+    transform: translateX(-50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .water-wave span {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 60px;
+    height: 60px;
+    margin: -30px 0 0 -30px;
+    border-radius: 50%;
+    border: 2px solid rgba(120, 200, 255, 0.75);
+    box-shadow: 0 0 12px rgba(100,180,255,0.6), inset 0 0 8px rgba(100,180,255,0.3);
+    opacity: 0;
+    animation: ripple 3.2s ease-out infinite;
+  }
+  .water-wave span:nth-child(1) { animation-delay: 0s; }
+  .water-wave span:nth-child(2) { animation-delay: .8s; }
+  .water-wave span:nth-child(3) { animation-delay: 1.6s; }
+  .water-wave span:nth-child(4) { animation-delay: 2.4s; }
+  @keyframes ripple {
+    0%   { transform: scale(0.6); opacity: 0.9; }
+    100% { transform: scale(4.2); opacity: 0; }
+  }
+
+  .girl-wrap {
+    position: relative;
+    z-index: 2;
+    width: 220px;
+    height: 260px;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 3px solid #7ecbff;
+    box-shadow: 0 0 25px rgba(100,180,255,0.7), 0 0 50px rgba(60,140,255,0.4);
+    animation: sway 3.2s ease-in-out infinite;
+    transform-origin: bottom center;
+  }
+  @keyframes sway {
+    0%   { transform: rotate(-4deg) translateY(0) scale(1); }
+    25%  { transform: rotate(0deg)  translateY(-6px) scale(1.03); }
+    50%  { transform: rotate(4deg)  translateY(0) scale(1); }
+    75%  { transform: rotate(0deg)  translateY(-6px) scale(1.03); }
+    100% { transform: rotate(-4deg) translateY(0) scale(1); }
+  }
+  .girl-wrap img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .girl-wrap::before {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(255,200,150,0.12), rgba(120,200,255,0.18));
+    mix-blend-mode: soft-light;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .girl-wrap::after {
+    content: "";
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.25), transparent 45%);
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .gay-text {
+    position: absolute;
+    bottom: 14px;
+    left: 0; right: 0;
+    text-align: center;
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    color: #e8f8ff;
+    z-index: 6;
+    pointer-events: none;
+    text-shadow:
+      0 0 6px #ffffff,
+      0 0 14px #7ecbff,
+      0 0 28px #4aa8ff,
+      0 0 42px #1e7fff;
+    animation: waterShine 2.4s ease-in-out infinite;
+  }
+  @keyframes waterShine {
+    0%, 100% {
+      text-shadow:
+        0 0 6px #ffffff,
+        0 0 14px #7ecbff,
+        0 0 28px #4aa8ff,
+        0 0 42px #1e7fff;
+      transform: translateY(0);
+    }
+    50% {
+      text-shadow:
+        0 0 10px #ffffff,
+        0 0 22px #a6e4ff,
+        0 0 42px #4aa8ff,
+        0 0 60px #1e7fff;
+      transform: translateY(-2px);
+    }
+  }
+
+  .script-frame {
+    position: relative;
+    text-align: left;
+    border: 2px solid #ff7a3c;
+    border-radius: 14px;
+    padding: 14px;
+    background: rgba(0,0,0,0.55);
+    box-shadow: 0 0 18px rgba(255,90,30,0.45), inset 0 0 12px rgba(255,90,30,0.15);
+  }
+  .script-label {
+    font-size: 11px;
+    color: #ffb347;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .result-content {
+    font-size: 12.5px; line-height: 1.8;
+    white-space: pre-wrap; word-break: break-all;
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    color: #ffd08a;
+    user-select: all;
+  }
+
+  .copy-btn {
+    display: block;
+    margin-top: 10px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #ff5a1e, #ff0000);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    width: 100%;
+  }
+  .copy-btn:active { transform: scale(0.97); }
+</style>
+</head>
+<body>
+
+<div class="page active" id="pageBio">
+  <a href="#" class="bio-link" id="bioLink">MỞ KHÓA</a>
+</div>
+
+<div class="page" id="pagePass">
+  <div class="anime-stage" id="animeStage">
+    <div class="fire-glow"></div>
+    <div class="anime-wrap">
+      <img src="anime.jpg" alt="Khang IOS Script Blox Kidd">
+      <div class="title-overlay">Khang IOS Script Blox Kidd</div>
+    </div>
+  </div>
+  <h2>Nhập mật khẩu để tiếp tục</h2>
+  <input type="password" id="pw" placeholder="• • • • • •" maxlength="6" inputmode="numeric">
+  <div class="error" id="err"></div>
+  <button id="loginBtn">ĐĂNG NHẬP</button>
+</div>
+
+<div class="page" id="pageResult">
+  <div class="result-box">
+    <h3>🔥 KHANG IOS SCRIPT BLOX KIDD</h3>
+
+    <div class="girl-stage">
+      <div class="water-wave">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div class="girl-wrap">
+        <img src="girl.jpg" alt="gay">
+        <div class="gay-text">GAY</div>
+      </div>
+    </div>
+
+    <div class="script-frame">
+      <div class="script-label">C-Grip Blocket — Copy Script</div>
+      <div class="result-content" id="scriptText">loadstring(game:HttpGet("https://id.tomroblox.com/raw/kairoblox/axlkz-hub-viet-hoa"))()</div>
+      <button class="copy-btn" id="copyBtn">📋 COPY SCRIPT</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const PASSWORD = "123456";
+  const bioLink    = document.getElementById('bioLink');
+  const pageBio    = document.getElementById('pageBio');
+  const pagePass   = document.getElementById('pagePass');
+  const pageResult = document.getElementById('pageResult');
+  const pw         = document.getElementById('pw');
+  const err        = document.getElementById('err');
+  const loginBtn   = document.getElementById('loginBtn');
+  const stage      = document.getElementById('animeStage');
+  const copyBtn    = document.getElementById('copyBtn');
+  const scriptText = document.getElementById('scriptText');
+
+  function showPage(p) {
+    [pageBio, pagePass, pageResult].forEach(x => x.classList.remove('active'));
+    p.classList.add('active');
+  }
+
+  function spawnFlames() {
+    for (let i = 0; i < 18; i++) {
+      const f = document.createElement('div');
+      f.className = 'flame';
+      f.style.left = Math.random() * 95 + '%';
+      f.style.bottom = Math.random() * 20 + 'px';
+      f.style.animationDelay = (Math.random() * 2.5) + 's';
+      f.style.animationDuration = (1.8 + Math.random() * 1.6) + 's';
+      const size = 12 + Math.random() * 14;
+      f.style.width = size + 'px';
+      f.style.height = (size * 1.6) + 'px';
+      stage.appendChild(f);
+    }
+  }
+
+  bioLink.addEventListener('click', e => {
+    e.preventDefault();
+    showPage(pagePass);
+    if (!stage.dataset.flamed) {
+      spawnFlames();
+      stage.dataset.flamed = "1";
+    }
+    setTimeout(() => pw.focus(), 100);
+  });
+
+  function tryLogin() {
+    if (pw.value === PASSWORD) {
+      showPage(pageResult);
+    } else {
+      err.textContent = "Mật khẩu sai!";
+      pw.value = "";
+      pw.focus();
+    }
+  }
+  loginBtn.addEventListener('click', tryLogin);
+  pw.addEventListener('keydown', e => { if (e.key === 'Enter') tryLogin(); });
+
+  copyBtn.addEventListener('click', async () => {
+    const text = scriptText.textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+      copyBtn.textContent = "✅ ĐÃ COPY!";
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      copyBtn.textContent = "✅ ĐÃ COPY!";
+    }
+    setTimeout(() => copyBtn.textContent = "📋 COPY SCRIPT", 2000);
+  });
+</script>
+
+</body>
+</html>
